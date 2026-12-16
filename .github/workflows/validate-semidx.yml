@@ -57,7 +57,8 @@ jobs:
             if ($result -notmatch [regex]::Escape($expected)) { throw "CLI did not report $expected" }
           }
           Set-Manifest $oldHead
-          scoop bucket add semidx-validation $bucket
+          git clone $bucket (Join-Path $env:SCOOP 'buckets/semidx-validation')
+          scoop bucket list
           scoop install semidx-validation/semidx
           Test-Version '0.44.9'
 
