@@ -1,0 +1,76 @@
+name: Disposable Semidx Scoop validation
+on:
+  push:
+    branches: [verify/semidx-0.57.1-windows]
+permissions:
+  contents: read
+jobs:
+  scoop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            arch: X64
+          - runner: windows-11-arm
+            arch: Arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 12
+    env:
+      EXPECTED_ARCH: ${{ matrix.arch }}
+    steps:
+      - name: Install, upgrade, and clean-install with Scoop
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $actual = [Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+          if ($actual -ne $env:EXPECTED_ARCH) { throw "Wrong runner architecture: $actual" }
+          $scratch = Join-Path $env:RUNNER_TEMP 'semidx-validation'
+          New-Item -ItemType Directory -Path $scratch | Out-Null
+          $env:SCOOP = Join-Path $scratch 'scoop'
+          $installer = Join-Path $scratch 'install.ps1'
+          Invoke-WebRequest https://raw.githubusercontent.com/ScoopInstaller/Install/master/install.ps1 -OutFile $installer
+          & $installer -RunAsAdmin -ScoopDir $env:SCOOP
+          $env:PATH = "$(Join-Path $env:SCOOP 'shims');$env:PATH"
+
+          $oldHead = 'e738b1b9c1e4623dc54a8346dfec164d7f1b4d31'
+          $prHead = '66334b7ff247f716b82bbe821f37bfbdb4c2c142'
+          $source = 'https://raw.githubusercontent.com/lgldsilva/scoop-bucket'
+          $bucket = Join-Path $scratch 'bucket'
+          git init -b main $bucket
+          git -C $bucket config user.name 'Scoop validation'
+          git -C $bucket config user.email 'scoop-validation@example.invalid'
+          $manifest = Join-Path $bucket 'semidx.json'
+          function Set-Manifest($rev) {
+            Invoke-WebRequest "$source/$rev/semidx.json" -OutFile $manifest
+            git -C $bucket add semidx.json
+            git -C $bucket commit -m "Use manifest $rev"
+          }
+          function Test-Version($expected) {
+            $appDir = Join-Path $env:SCOOP 'apps/semidx/current'
+            $declared = (Get-Content (Join-Path $appDir 'manifest.json') -Raw | ConvertFrom-Json).version
+            if ($declared -ne $expected) { throw "Scoop recorded $declared, expected $expected" }
+            $shim = Join-Path $env:SCOOP 'shims/semidx.exe'
+            $result = (& $shim --version | Out-String).Trim()
+            Write-Host "Scoop and CLI: $declared / $result"
+            if ($result -notmatch [regex]::Escape($expected)) { throw "CLI did not report $expected" }
+          }
+          Set-Manifest $oldHead
+          scoop bucket add semidx-validation $bucket
+          scoop install semidx-validation/semidx
+          Test-Version '0.44.9'
+
+          Set-Manifest $prHead
+          scoop update
+          scoop update semidx
+          Test-Version '0.57.1'
+          Write-Host "PASS: actual Scoop upgrade $oldHead -> $prHead on $actual"
+
+          scoop uninstall semidx
+          scoop cache rm semidx
+          if (Test-Path (Join-Path $env:SCOOP 'apps/semidx/current')) { throw 'Scoop still has an installed copy' }
+          if (Test-Path (Join-Path $env:SCOOP 'shims/semidx.exe')) { throw 'Scoop still has a shim' }
+          scoop install semidx-validation/semidx
+          Test-Version '0.57.1'
+          Write-Host "PASS: clean Scoop install of $prHead on $actual"
