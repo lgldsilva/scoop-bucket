@@ -48,12 +48,11 @@ jobs:
             git -C $bucket commit -m "Use manifest $rev"
           }
           function Test-Version($expected) {
-            $appDir = Join-Path $env:SCOOP 'apps/semidx/current'
-            $declared = (Get-Content (Join-Path $appDir 'manifest.json') -Raw | ConvertFrom-Json).version
-            if ($declared -ne $expected) { throw "Scoop recorded $declared, expected $expected" }
+            $appExe = Join-Path $env:SCOOP "apps/semidx/$expected/semidx.exe"
+            if (-not (Test-Path $appExe)) { throw "Scoop did not create the versioned executable: $appExe" }
             $shim = Join-Path $env:SCOOP 'shims/semidx.exe'
             $result = (& $shim --version | Out-String).Trim()
-            Write-Host "Scoop and CLI: $declared / $result"
+            Write-Host "Scoop and CLI: $expected / $result"
             if ($result -notmatch [regex]::Escape($expected)) { throw "CLI did not report $expected" }
           }
           Set-Manifest $oldHead
