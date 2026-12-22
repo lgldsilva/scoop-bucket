@@ -1,16 +1,16 @@
 {
-  "version": "0.57.1",
+  "version": "0.57.2",
   "description": "Self-hosted semantic code search for git repos and documents",
   "homepage": "https://github.com/lgldsilva/semidx",
   "license": "Apache-2.0",
   "architecture": {
     "64bit": {
-      "url": "https://github.com/lgldsilva/semidx/releases/download/v0.57.1/semidx_0.57.1_windows_amd64.zip",
-      "hash": "23d1ec11e1cb5eab674743af880e4a4797de7072cf1a855518e9ca6fb7173e7d"
+      "url": "https://github.com/lgldsilva/semidx/releases/download/v0.57.2/semidx_0.57.2_windows_amd64.zip",
+      "hash": "43ed1f12ee81463058ff462a2d4d212ccb46eb41ab74f77f3ab5278bb9901950"
     },
     "arm64": {
-      "url": "https://github.com/lgldsilva/semidx/releases/download/v0.57.1/semidx_0.57.1_windows_arm64.zip",
-      "hash": "4079f23ac5352f3dd9bebc6bc49c04ef01921fd00260f138d70902f5357e7ece"
+      "url": "https://github.com/lgldsilva/semidx/releases/download/v0.57.2/semidx_0.57.2_windows_arm64.zip",
+      "hash": "3fa29cf22b6ae9f4d1927b31ab92723b613ecb0250cf1521648589a2c87d7bde"
     }
   },
   "bin": "semidx.exe",
