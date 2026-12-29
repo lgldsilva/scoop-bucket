@@ -1,19 +1,19 @@
 {
-    "version": "0.22.1",
+    "version": "0.23.0",
     "architecture": {
         "64bit": {
-            "url": "https://github.com/lgldsilva/updash/releases/download/v0.22.1/updash_0.22.1_windows_amd64.zip",
+            "url": "https://github.com/lgldsilva/updash/releases/download/v0.23.0/updash_0.23.0_windows_amd64.zip",
             "bin": [
                 "updash.exe"
             ],
-            "hash": "5c1091d89130b8ef3e77157a2ce2fa1bcbfaad40772df6ad0de6692e2bb5e31e"
+            "hash": "4a0c4f3708b7eef0a10120d1419879d643b4fde5e82f4c896c4d62b7edf0b1e2"
         },
         "arm64": {
-            "url": "https://github.com/lgldsilva/updash/releases/download/v0.22.1/updash_0.22.1_windows_arm64.zip",
+            "url": "https://github.com/lgldsilva/updash/releases/download/v0.23.0/updash_0.23.0_windows_arm64.zip",
             "bin": [
                 "updash.exe"
             ],
-            "hash": "8fc6324df68fa8d83aa3766c5bee476c708d7f4dd8954839bc85ae7a4dafb492"
+            "hash": "9b815e63494ac0a0205714d08e1ad8d7439cc2598cc560da6a6d051f3b45030f"
         }
     },
     "homepage": "https://github.com/lgldsilva/updash",
